@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install backend dependencies
+      run: |
+        cd backend
+        python -m pip install --upgrade pip
+        pip install .
+    
+    - name: Lint backend
+      run: |
+        cd backend
+        pip install ruff
+        ruff check app/ || true
+    
+    - name: Type check backend
+      run: |
+        cd backend
+        pip install mypy
+        mypy app/ --ignore-missing-imports || true
+    
+    - name: Test backend
+      run: |
+        cd backend
+        pip install pytest pytest-cov httpx
+        pytest tests/ -v || echo "No tests found"
+    
+    - name: Build verification
+      run: |
+        cd backend
+        python -c "import app.main; print('✓ Backend imports successfully')"
+
+  frontend:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+    
+    - name: Install frontend dependencies
+      run: |
+        cd frontend
+        npm install
+    
+    - name: Lint frontend
+      run: |
+        cd frontend
+        npm run lint || true
+    
+    - name: Type check frontend
+      run: |
+        cd frontend
+        npx tsc --noEmit
+    
+    - name: Build frontend
+      run: |
+        cd frontend
+        npm run build

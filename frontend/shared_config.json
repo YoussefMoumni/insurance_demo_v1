@@ -1,0 +1,19 @@
+{
+  "ports": {
+    "backend": 9000,
+    "frontend_web": 5173
+  },
+  "api_base_path": "/api/v1",
+  "auth": {
+    "storage_key": "socle_prn_token",
+    "login_request": {
+      "field_names": {
+        "email": "email",
+        "password": "password"
+      }
+    },
+    "login_response": {
+      "token_field": "access_token"
+    }
+  }
+}
